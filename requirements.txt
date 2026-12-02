@@ -1,3 +1,9 @@
+alembic==1.20.1
+Mako==1.4.3
+MarkupSafe==3.0.4
+psycopg2-binary==2.9.13
+SQLAlchemy==2.1.9
+typing_extensions==4.16.0
 blinker==1.9.0
 click==8.3.3
 colorama==0.4.6
@@ -19,8 +25,5 @@ python-dateutil==2.9.0.post0
 six==1.17.0
 tzdata==2026.4
 Werkzeug==3.1.8
-SQLAlchemy>=2.0
-alembic
 faker
-psycopg2-binary
 python-dotenv

@@ -31,6 +31,7 @@ class Product(Base):
     category_id: Mapped[int] = mapped_column(
         ForeignKey("categories.id", ondelete="RESTRICT")
     )
+    description: Mapped[str | None] = mapped_column(String, nullable=True)
 
     category: Mapped["Category"] = relationship(back_populates="products")
     sales: Mapped[list["Sale"]] = relationship(

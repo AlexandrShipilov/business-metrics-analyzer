@@ -1,0 +1,1 @@
+DATABASE_URL="postgresql+psycopg2://bma_user:bma_pass@localhost:5432/business_metrics"
