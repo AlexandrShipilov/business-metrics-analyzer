@@ -21,10 +21,10 @@ class UnitOfWork:
             self.session.commit()
         else:
             self.session.rollback()
-            self.session.close()
+        self.session.close()
 
     def commit(self) -> None:
-        self.session.comm
+        self.session.commit()
 
     def rollback(self) -> None:
         self.session.rollback()
