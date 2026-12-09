@@ -32,6 +32,10 @@ class SqlSaleRepository(AbstractRepository[Sale]):
         year, month = map(int, year_month.split("-"))  # "2026-01" -> 2026, 1
         stmt = select(Sale).where(*self._month_filter(year_month)).order_by(Sale.sale_date)
         return list(self.session.scalars(stmt).all())
+
+    def list_by_user(self, user_id: int) -> list[Sale]:
+        stmt = select(Sale).where(Sale.user_id == user_id).order_by(Sale.sale_date)
+        return list(self.session.scalars(stmt).all())
     
     def total_revenue(self, year_month: str) -> Decimal:
         stmt = select(func.sum(Sale.sale_revenue)).where(*self._month_filter(year_month))
