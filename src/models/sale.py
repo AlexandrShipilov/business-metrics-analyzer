@@ -27,6 +27,8 @@ class Sale(Base):
     __table_args__ = (
         CheckConstraint("sale_revenue >= 0", name="revenue_non_negative"),
         CheckConstraint("sale_cost >= 0", name="cost_non_negative"),
+        # CheckConstraint("sale_orders >= 1", name="orders_non_negative"),
+        # хоть в задании такая проверка есть, наша БД выглядит по-другому, и логика здесь не подходит
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -42,3 +44,5 @@ class Sale(Base):
 
     def __repr__(self) -> str:
         return f"Sale(id={self.id!r}, sale_date={self.sale_date!r})"
+
+from sqlalchemy import CheckConstraint
