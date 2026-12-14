@@ -2,7 +2,7 @@ from src.database import SessionLocal
 from src.repositories.sale import SqlSaleRepository
 from src.repositories.product import SqlProductRepository
 from src.repositories.kpi import SqlKpiRepository
-
+from src.repositories.user import SqlUserRepository
 
 class UnitOfWork:
 
