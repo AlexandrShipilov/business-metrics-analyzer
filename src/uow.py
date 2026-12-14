@@ -14,6 +14,7 @@ class UnitOfWork:
         self.sales = SqlSaleRepository(self.session)
         self.products = SqlProductRepository(self.session)
         self.kpi = SqlKpiRepository(self.session)
+        self.users = SqlUserRepository(self.session)
         return self
     
     def __exit__(self, exc_type, exc, tb):
