@@ -4,6 +4,7 @@ from src.domain.exceptions import ConflictError, NotFoundError, ValidationError
 from src.schemas.sale import SaleCreate, SaleRead, SaleUpdate
 from src.services.sale_service import SaleService
 from src.uow import UnitOfWork
+from src.worker.tasks import recalculate_kpi
 
 app = FastAPI()
 
@@ -54,3 +55,13 @@ def delete_sale(
     sale_id: int,
     service: SaleService = Depends(get_sale_service),):
     service.delete(sale_id)
+
+@app.post("/kpi/recalculate/{month}")
+def recalculate(month: str):
+    task = recalculate_kpi.delay(month)
+    return {"task_id": task.id}
+
+@app.get("/tasks/{task_id}")
+def task_status(task_id: str):
+    result = celery_app.AsyncResult(task_id)
+    return {"status": result.status, "result": result.result}
