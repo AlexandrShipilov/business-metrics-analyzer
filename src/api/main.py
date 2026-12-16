@@ -1,7 +1,11 @@
-from fastapi import Depends, FastAPI, Request
+from typing import Annotated
+
+from fastapi import BackgroundTasks, Depends, FastAPI, Path, Request
 from fastapi.responses import JSONResponse
+
 from src.domain.exceptions import ConflictError, NotFoundError, ValidationError
 from src.schemas.sale import SaleCreate, SaleRead, SaleUpdate
+from src.services.kpi_service import KpiService
 from src.services.sale_service import SaleService
 from src.uow import UnitOfWork
 
@@ -54,3 +58,21 @@ def delete_sale(
     sale_id: int,
     service: SaleService = Depends(get_sale_service),):
     service.delete(sale_id)
+
+def recalculate_kpi_in_background(month: str) -> None:
+    service = KpiService(UnitOfWork())
+    service.calculate_for_month(month)
+
+
+@app.post("/kpi/recalculate/{month}", status_code=202)
+def recalculate_kpi(
+    month: Annotated[str, Path(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")],
+    background_tasks: BackgroundTasks,
+) -> dict[str, str]:
+    if month.startswith("0000"):
+        raise ValidationError("Год должен быть больше нуля", field="month")
+
+    background_tasks.add_task(recalculate_kpi_in_background, month)
+    return {"status": "accepted"}
+    background_tasks.add_task(recalculate_kpi_in_background, month)
+    return {"status": "accepted"}
