@@ -10,13 +10,13 @@ from decimal import Decimal
 
 import httpx
 
-FRANKFURTER_URL = "https://api.frankfurter.app/latest"
+FRANKFURTER_URL = "https://api.frankfurter.dev/v1/latest"
 
 
 async def fetch_rate(client: httpx.AsyncClient, base: str, target: str) -> Decimal:
     response = await client.get(
         FRANKFURTER_URL,
-        params={"from": base, "to": target},
+        params={"base": base, "symbols": target},
     )
     response.raise_for_status()
     return Decimal(str(response.json()["rates"][target]))
