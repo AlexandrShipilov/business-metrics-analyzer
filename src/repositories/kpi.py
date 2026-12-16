@@ -1,3 +1,5 @@
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from decimal import Decimal
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
@@ -40,3 +42,34 @@ class SqlKpiRepository(AbstractRepository[Kpi]):
         .where(Kpi.kpi_value == value)\
         .order_by(Kpi.kpi_start, Kpi.kpi_finish)
         return list(self.session.execute(stmt).all())
+
+    def upsert_monthly(
+        self, name: str, formula: str, start: date, finish: date, value: Decimal
+    ) -> None:
+        dialect = self.session.get_bind().dialect.name
+        insert = sqlite_insert if dialect == "sqlite" else pg_insert
+
+        metric = insert(MetricSetting).values(
+            metric_name=name,
+            metric_formula=formula,
+            metric_use=True,
+        )
+        self.session.execute(
+            metric.on_conflict_do_nothing(index_elements=["metric_name"])
+        )
+        metric_id = self.session.scalar(
+            select(MetricSetting.id).where(MetricSetting.metric_name == name)
+        )
+
+        kpi = insert(Kpi).values(
+            metric_id=metric_id,
+            kpi_start=start,
+            kpi_finish=finish,
+            kpi_value=value,
+        )
+        self.session.execute(
+            kpi.on_conflict_do_update(
+                index_elements=["metric_id", "kpi_start", "kpi_finish"],
+                set_={"kpi_value": kpi.excluded.kpi_value},
+            )
+        )
