@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, ForeignKey, Numeric
+from sqlalchemy import CheckConstraint, ForeignKey, Index, Numeric
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database import Base
@@ -12,6 +12,7 @@ class Kpi(Base):
     __tablename__ = "kpis"
     __table_args__ = (
         CheckConstraint("kpi_finish >= kpi_start", name="period_valid"),
+        Index("uq_kpis_metric_period", "metric_id", "kpi_start", "kpi_finish", unique=True),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

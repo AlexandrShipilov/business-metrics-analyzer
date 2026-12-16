@@ -26,4 +26,14 @@ tzdata==2026.4
 Werkzeug==3.1.8
 faker
 python-dotenv
+pydantic>=2
+fastapi
+uvicorn
+httpx
+tenacity
+celery[redis]
+redis
 pytest
+pytest-cov
+pytest-asyncio
+respx
